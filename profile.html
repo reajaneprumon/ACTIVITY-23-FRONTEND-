@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile</title>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    My Profile
+                </div>
+
+                <div class="card-body">
+
+                    <div id="msg"></div>
+
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="name" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Leave blank if unchanged">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Photo</label>
+                        <input type="file" id="photo" class="form-control-file">
+                    </div>
+
+                    <button type="button" id="updateBtn" class="btn btn-success btn-block">
+                        Update Profile
+                    </button>
+
+                    <a href="products.html" class="btn btn-secondary btn-block mt-2">
+                        Back
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    let token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    console.log(token)
+
+    // Update profile
+    $("#updateBtn").on("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        let fd = new FormData();
+        fd.append("name", $("#name").val());
+        fd.append("email", $("#email").val());
+
+        if ($("#password").val() !== "") {
+            fd.append("password", $("#password").val());
+        }
+
+        if ($("#photo")[0].files.length > 0) {
+            fd.append("photo", $("#photo")[0].files[0]);
+        }
+
+        $.ajax({
+            url: "http://127.0.0.1:8000/api/profile-update",
+            type: "POST",
+            headers: {
+                Authorization: "Bearer " + token,
+                Accept: "application/json"
+            },
+            data: fd,
+            processData: false,
+            contentType: false,
+            cache: false,
+
+            success: function (res) {
+                $("#msg").html(
+                    '<div class="alert alert-success">' +
+                    res.message +
+                    '</div>'
+                );
+
+                $("#password").val("");
+            },
+
+            error: function (xhr) {
+                let errorText = "Update failed.";
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorText = xhr.responseJSON.message;
+                }
+
+                $("#msg").html(
+                    '<div class="alert alert-danger">' +
+                    errorText +
+                    '</div>'
+                );
+            }
+        });
+
+        return false;
+    });
+
+});
+</script>
+
+</body>
+</html>
